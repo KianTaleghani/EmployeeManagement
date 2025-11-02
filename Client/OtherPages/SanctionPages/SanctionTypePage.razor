@@ -1,0 +1,144 @@
+﻿@implements IDisposable
+@if (allState.ShowSanctionType)
+{
+
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="float-start">Sanction Types</h4>
+                        <button class="btn btn-outline-success float-end" @onclick="OpenDialog"><i class="bi bi-plus-circle-dotted"></i>Add Type</button>
+                    </div>
+                    <div class="card-header" style="max-height:580px; overflow-x:hidden; overflow-y:scroll;">
+                        <div class="card-body">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">Id</th>
+                                        <th scope="col">Type</th>
+                                        <th scope="col">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Types is not null)
+                                    {
+                                        int count = 1;
+                                        foreach (var item in Types)
+                                        {
+                                            <tr>
+                                                <th scope="row">@count</th>
+                                                <td>@item.Id</td>
+                                                <td>@item.Name</td>
+                                                <td>
+                                                    <i class="bi bi-pencil text-info" id="cursorStyle" @onclick="()=>EditClicked(item)"></i>
+                                                    <i class="bi bi-trash text-danger" id="cursorStyle" @onclick="()=>(DeleteClicked(item))"></i>
+                                                </td>
+                                            </tr>
+                                            count++;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="4"><div class="alert alert-info text-center">No Overtime Type Added yet!</div></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<style>
+    #cursorStyle {
+        cursor: pointer;
+    }
+</style>
+
+<SanctionTypeDialog @ref="sanctionTypeDialog" SanctionType="SanctionType" HandleSaveOperationEvent="HandleSaveOperationEvent" />
+
+@code {
+    SanctionTypeDialog? sanctionTypeDialog;
+    SanctionType SanctionType = new();
+
+    public List<SanctionType> Types { get; set; } = new();
+    public string Title { get; set; } = "Add";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetTypes();
+        allState.Action += StateHasChanged;
+    }
+
+    private async Task GetTypes()
+    {
+        Types = await sanctionTypeService.GetAll(Constants.SanctionTypeBaseUrl);
+    }
+
+    void OpenDialog()
+    {
+        sanctionTypeDialog?.OpenDialog();
+    }
+
+    public void Dispose()
+    {
+        allState.Action -= StateHasChanged;
+    }
+
+    private async Task HandleSaveOperationEvent(SanctionType sanctionType)
+    {
+        bool successCheck = false;
+        if (sanctionType.Id > 0)
+        {
+            var result = await sanctionTypeService.Update(sanctionType, Constants.SanctionTypeBaseUrl);
+            successCheck = await DisplayMessage(result.Flag, result.Message);
+        }
+        else
+        {
+            var response = await sanctionTypeService.Insert(sanctionType, Constants.SanctionTypeBaseUrl);
+            successCheck = await DisplayMessage(response.Flag, response.Message);
+        }
+        if (successCheck)
+        {
+            SanctionType = new();
+            await GetTypes();
+            sanctionTypeDialog?.ChangeTitle("Add");
+        }
+    }
+
+    private void EditClicked(SanctionType sanctionType)
+    {
+        sanctionTypeDialog?.ChangeTitle("Update");
+        SanctionType = sanctionType;
+        OpenDialog();
+    }
+
+    private async Task<bool> DisplayMessage(bool flag, string message)
+    {
+        if (flag)
+        {
+            await dialogService.AlertAsync(message, "Success Operation");
+            return true;
+        }
+        else
+        {
+            await dialogService.AlertAsync(message, "Alert!");
+            return false;
+        }
+    }
+
+    public async Task DeleteClicked(SanctionType sanctionType)
+    {
+        bool confirm = await dialogService.ConfirmAsync($"Are you sure wana delete {sanctionType.Name}?", "Confirm Delete");
+        if (!confirm) return;
+
+        var response = await overtimeTypeService.DeleteById(sanctionType.Id, Constants.SanctionTypeBaseUrl);
+        if (await DisplayMessage(response.Flag, response.Message))
+            await GetTypes();
+    }
+}

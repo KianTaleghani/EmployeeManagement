@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="OtherPages\VacationPages\VacationDialog.razor~RF19d19e8f.TMP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Blazored.LocalStorage" Version="4.5.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
+	  
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.14" PrivateAssets="all" />
+    <PackageReference Include="Syncfusion.Blazor.Buttons" Version="31.2.2" />
+    <PackageReference Include="Syncfusion.Blazor.Data" Version="30.2.4" />
+    <PackageReference Include="Syncfusion.Blazor.DropDowns" Version="30.2.4" />
+    <PackageReference Include="Syncfusion.Blazor.Grid" Version="29.2.10" />
+    <PackageReference Include="Syncfusion.Blazor.Popups" Version="31.1.23" />
+    <PackageReference Include="Syncfusion.Blazor.Themes" Version="31.1.23" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BaseLibrary\BaseLibrary.csproj" />
+    <ProjectReference Include="..\ClientLibrary\ClientLibrary.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\images\companylogos\" />
+  </ItemGroup>
+
+</Project>
